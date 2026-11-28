@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="zh-CN" data-zcode-design>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SILENT-RAM</title>
+  <style>
+    /* ============================================================
+       定稿 · 作品即首页（方向 C 视觉系统 + 丙内容结构）
+       整站文字 = 名字 + 卡内标签 + 页脚一行
+       动效 = RGB 拖尾光标 + 磁性位移 + 聚光灯 + 视差 + blur 入场
+       ============================================================ */
+    :root {
+      --bg: #09090B;
+      --surface: rgba(255, 255, 255, 0.045);
+      --fg: #FAFAFA;
+      --muted: rgba(250, 250, 250, 0.64);
+      --faint: rgba(250, 250, 250, 0.55);
+      --ring: rgba(255, 255, 255, 0.09);
+      --ring-strong: rgba(255, 255, 255, 0.16);
+      --glow-a: #F59E0B;
+      --glow-b: #EC4899;
+      --glow-cool: #14B8A6;
+      --grad: linear-gradient(120deg, var(--glow-a) 10%, var(--glow-b) 85%);
+      --radius-xl: 30px;
+      --font-display: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei", sans-serif;
+      --font-sans: "Segoe UI", "Microsoft YaHei", sans-serif;
+      --font-mono: Consolas, "Courier New", ui-monospace, monospace;
+      --spring: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--glow-a); outline-offset: 3px; border-radius: 6px; }
+    ::selection { background: rgba(236, 72, 153, 0.35); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    /* 入场：位移+模糊+透明度 */
+    .reveal {
+      opacity: 0; transform: translateY(18px); filter: blur(10px);
+      transition: opacity 800ms var(--spring), transform 800ms var(--spring), filter 800ms var(--spring);
+      transition-delay: calc(var(--i, 0) * 110ms);
+    }
+    .reveal.in { opacity: 1; transform: none; filter: none; }
+
+    /* 环境光斑（漂移一次后静止） */
+    .ambient { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .ambient .blob { position: absolute; width: 56vw; height: 56vw; border-radius: 50%; filter: blur(90px); opacity: 0.14; }
+    .ambient .blob.a {
+      background: radial-gradient(circle, var(--glow-b) 0%, transparent 65%);
+      top: -22vw; right: -14vw;
+      animation: drift-a 18s var(--spring) 1 alternate forwards;
+    }
+    .ambient .blob.b {
+      background: radial-gradient(circle, var(--glow-cool) 0%, transparent 65%);
+      bottom: -26vw; left: -18vw;
+      animation: drift-b 22s var(--spring) 1 alternate forwards;
+    }
+    @keyframes drift-a { from { transform: translate(0, 0) scale(1); } to { transform: translate(-9vw, 7vw) scale(1.15); } }
+    @keyframes drift-b { from { transform: translate(0, 0) scale(1.1); } to { transform: translate(8vw, -6vw) scale(0.92); } }
+    .gridlines {
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(var(--ring) 1px, transparent 1px),
+        linear-gradient(90deg, var(--ring) 1px, transparent 1px);
+      background-size: 56px 56px;
+      -webkit-mask-image: radial-gradient(ellipse 75% 50% at 50% 0%, #000 20%, transparent 70%);
+      mask-image: radial-gradient(ellipse 75% 50% at 50% 0%, #000 20%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* ===== 浮动玻璃导航 ===== */
+    .nav-float {
+      position: fixed; top: 18px; left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex; align-items: center; gap: 18px;
+      padding: 7px 7px 7px 18px;
+      border-radius: 999px;
+      background: rgba(16, 16, 20, 0.62);
+      backdrop-filter: blur(22px) saturate(1.4);
+      -webkit-backdrop-filter: blur(22px) saturate(1.4);
+      border: 1px solid var(--ring);
+      box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+    }
+    .nav-float .brand {
+      font-family: var(--font-mono);
+      font-size: 13px; letter-spacing: 0.16em; font-weight: 700;
+      background: var(--grad);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+    }
+    .nav-cta {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-size: 13px; font-weight: 600; color: #1A1005;
+      padding: 6px 6px 6px 16px;
+      border-radius: 999px;
+      background: var(--grad);
+      transition: transform 400ms var(--spring), box-shadow 400ms var(--spring);
+    }
+    .nav-cta .orb { width: 22px; height: 22px; border-radius: 50%; background: rgba(26,16,5,0.16); display: grid; place-items: center; }
+    .nav-cta .orb svg { width: 11px; height: 11px; stroke: #1A1005; }
+    .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 26px -8px rgba(236, 72, 153, 0.7); }
+
+    /* ===== 巨字名字（半屏）===== */
+    .masthead {
+      position: relative; z-index: 1;
+      min-height: 78dvh;
+      display: flex; align-items: flex-end;
+      padding-top: 120px; padding-bottom: 64px;
+    }
+    .masthead-inner { will-change: transform; transition: transform 500ms var(--spring); }
+    .masthead h1 {
+      font-family: var(--font-display);
+      font-size: clamp(72px, 15vw, 210px);
+      font-weight: 800;
+      line-height: 0.92; letter-spacing: -0.045em;
+    }
+    .masthead h1 .grad {
+      background: var(--grad);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+    }
+    .masthead .meta-line {
+      margin-top: 26px;
+      font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.14em;
+      color: var(--faint);
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .masthead .meta-line .dotp {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--glow-b);
+      box-shadow: 0 0 10px var(--glow-b);
+      animation: pulse 2.6s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.82); } }
+
+    /* ===== 作品 bento（双层壳 + 聚光灯 + 磁性）===== */
+    .works { position: relative; z-index: 1; padding-top: 10px; padding-bottom: 90px; }
+    .bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; }
+    .shell {
+      position: relative;
+      border-radius: var(--radius-xl);
+      padding: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--ring);
+      box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.6);
+      transition: border-color 300ms var(--spring);
+    }
+    .shell:hover { border-color: var(--ring-strong); }
+    .core {
+      position: relative;
+      height: 100%;
+      border-radius: calc(var(--radius-xl) - 8px);
+      background:
+        radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.05) 0%, transparent 55%),
+        var(--surface);
+      border: 1px solid var(--ring);
+      padding: 28px;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .core::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: radial-gradient(420px circle at var(--sx, 50%) var(--sy, 0%), rgba(236, 72, 153, 0.13), transparent 65%);
+      opacity: 0;
+      transition: opacity 400ms var(--spring);
+      pointer-events: none;
+    }
+    .shell:hover .core::before { opacity: 1; }
+    .card-top {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 14px;
+      font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.12em;
+      color: var(--faint);
+      margin-bottom: 16px;
+    }
+    .card-top .stars { color: var(--fg); }
+    .card-top .stars .up { font-variant-numeric: tabular-nums; }
+    .core h2 { font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
+    .core h2 a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--glow-b); }
+    .core .ext { color: var(--faint); font-size: 13px; margin-left: 4px; }
+    .core p { margin-top: 10px; color: var(--muted); font-size: 14.5px; line-height: 1.7; }
+    .card-foot { margin-top: auto; padding-top: 22px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--ring);
+      padding: 4px 11px; border-radius: 999px;
+      white-space: nowrap;
+    }
+    .chip.hot { color: #FFD08A; border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.09); }
+    .chip.cool { color: #7DE8DC; border-color: rgba(20, 184, 166, 0.4); background: rgba(20, 184, 166, 0.09); }
+    .chip.pink { color: #F9A8D4; border-color: rgba(236, 72, 153, 0.4); background: rgba(236, 72, 153, 0.09); }
+
+    .c-wide { grid-column: span 7; }
+    .c-mid { grid-column: span 5; }
+    .c-half { grid-column: span 6; }
+
+    /* ===== 页脚 ===== */
+    footer { position: relative; z-index: 1; border-top: 1px solid var(--ring); padding: 24px 0 40px; }
+    footer .wrap {
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em;
+      color: var(--faint);
+    }
+    footer a:hover { color: var(--fg); }
+
+    /* ===== 光标点 ===== */
+    .cur-dot {
+      position: fixed; top: 0; left: 0; z-index: 61;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: var(--grad);
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.85), 0 0 4px rgba(255, 255, 255, 0.5) inset;
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 200ms var(--spring);
+    }
+    .cur-dot.on { opacity: 1; }
+    /* 隐藏原生箭头：由 JS 在精确指针+非减动效环境下加 body.cursor-on */
+    body.cursor-on, body.cursor-on * { cursor: none !important; }
+    .magnetic { will-change: transform; }
+
+    /* ===== 响应式 ===== */
+    @media (max-width: 1024px) {
+      .c-wide, .c-mid { grid-column: span 12; }
+      .c-half { grid-column: span 6; }
+    }
+    @media (max-width: 768px) {
+      .nav-float { gap: 10px; padding: 6px 6px 6px 14px; top: 12px; }
+      .masthead { min-height: 62dvh; padding-top: 104px; }
+      .masthead h1 { font-size: clamp(60px, 18vw, 110px); }
+      .c-half { grid-column: span 12; }
+      .core { padding: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; transform: none; filter: none; transition: none; }
+      .ambient .blob, .masthead .meta-line .dotp { animation: none; }
+      .cur-dot { display: none; }
+      .magnetic { transform: none !important; }
+      .masthead-inner { transform: none !important; transition: none; }
+      .nav-cta { transition: none; }
+      .shell:hover .core::before { display: none; }
+    }
+    @media (pointer: coarse) {
+      .cur-dot { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 光标点 -->
+  <div class="cur-dot" aria-hidden="true"></div>
+
+  <!-- 环境光斑 + 网格 -->
+  <div class="ambient" aria-hidden="true">
+    <div class="blob a"></div>
+    <div class="blob b"></div>
+  </div>
+  <div class="gridlines" aria-hidden="true"></div>
+
+  <!-- 导航 -->
+  <nav class="nav-float" aria-label="主导航" data-od-id="nav">
+    <span class="brand">SILENT-RAM</span>
+    <a class="nav-cta magnetic" href="https://github.com/silent-ram" target="_blank" rel="noopener">
+      GitHub
+      <span class="orb" aria-hidden="true">
+        <svg viewBox="0 0 16 16" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+      </span>
+    </a>
+  </nav>
+
+  <!-- 巨字名字 -->
+  <header class="masthead" data-od-id="masthead">
+    <div class="wrap masthead-inner">
+      <h1 class="reveal" style="--i:0">SILENT<span class="grad">—</span>RAM</h1>
+      <div class="meta-line reveal" style="--i:1">
+        <span class="dotp" aria-hidden="true"></span>
+        <span>04 作品 · ★ 14 · EST. 2026</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 作品 -->
+  <main class="works wrap" data-od-id="works">
+    <div class="bento">
+      <article class="shell magnetic c-wide reveal" style="--i:0">
+        <div class="core" data-spot>
+          <div class="card-top"><span>№ 01</span><span class="stars">★ <span class="up" data-count="14">14</span> · FORK 1</span></div>
+          <h2><a href="https://github.com/silent-ram/ClevoLEDKeyboardControl" target="_blank" rel="noopener">ClevoLEDKeyboardControl<span class="ext">↗</span></a></h2>
+          <p>Clevo / 蓝天笔记本的键盘灯控工具：多灯效、音乐律动、封面取色、场景自动化，托盘常驻直达。</p>
+          <div class="card-foot">
+            <span class="chip hot">音乐律动</span>
+            <span class="chip pink">封面取色</span>
+            <span class="chip cool">场景自动化</span>
+            <span class="chip">C# · WPF</span>
+            <span class="chip">稳定版</span>
+          </div>
+        </div>
+      </article>
+      <article class="shell magnetic c-mid reveal" style="--i:1">
+        <div class="core" data-spot>
+          <div class="card-top"><span>№ 02</span><span class="stars">★ 1</span></div>
+          <h2><a href="https://github.com/silent-ram/equipment-fault-warning" target="_blank" rel="noopener">equipment-fault-warning<span class="ext">↗</span></a></h2>
+          <p>Logistic 回归工业设备故障预警：Spring Cloud 微服务 + WebSocket 实时推送，预测性维护。</p>
+          <div class="card-foot">
+            <span class="chip">Java · Vue3 · Python</span>
+            <span class="chip cool">InfluxDB</span>
+            <span class="chip">已归档</span>
+          </div>
+        </div>
+      </article>
+      <article class="shell magnetic c-half reveal" style="--i:2">
+        <div class="core" data-spot>
+          <div class="card-top"><span>№ 03</span><span class="stars">在制</span></div>
+          <h2><a href="https://github.com/silent-ram/agent-keyboard" target="_blank" rel="noopener">agent-keyboard<span class="ext">↗</span></a></h2>
+          <p>带 BYOK AI 助手的安卓键盘：密钥自带，对话不经过第三方。</p>
+          <div class="card-foot">
+            <span class="chip">Kotlin · Android</span>
+            <span class="chip hot">开发中</span>
+          </div>
+        </div>
+      </article>
+      <article class="shell magnetic c-half reveal" style="--i:3">
+        <div class="core" data-spot>
+          <div class="card-top"><span>№ 04</span><span class="stars">★ 1</span></div>
+          <h2><a href="https://github.com/silent-ram/QQMusicSkip" target="_blank" rel="noopener">QQMusicSkip<span class="ext">↗</span></a></h2>
+          <p>识别 QQ 音乐播放状态，按可配置规则自动跳过不想要的歌。</p>
+          <div class="card-foot">
+            <span class="chip">Kotlin · Android</span>
+            <span class="chip cool">打磨中</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer data-od-id="footer">
+    <div class="wrap">
+      <span>SILENT-RAM © 2026</span>
+      <a href="https://github.com/silent-ram" target="_blank" rel="noopener">GITHUB.COM/SILENT-RAM</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var fine = window.matchMedia('(pointer: fine)').matches;
+
+      /* 滚动入场 */
+      var els = document.querySelectorAll('.reveal');
+      if (reduced || !('IntersectionObserver' in window)) {
+        els.forEach(function (e) { e.classList.add('in'); });
+      } else {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+          });
+        }, { threshold: 0.12 });
+        els.forEach(function (e) { io.observe(e); });
+      }
+
+      /* 卡片聚光灯 */
+      if (fine) {
+        document.querySelectorAll('[data-spot]').forEach(function (core) {
+          core.addEventListener('pointermove', function (ev) {
+            var r = core.getBoundingClientRect();
+            core.style.setProperty('--sx', (ev.clientX - r.left) + 'px');
+            core.style.setProperty('--sy', (ev.clientY - r.top) + 'px');
+          });
+        });
+      }
+
+      /* ★ 14 count-up */
+      var counter = document.querySelector('[data-count]');
+      if (counter && !reduced && 'IntersectionObserver' in window) {
+        var target = parseInt(counter.getAttribute('data-count'), 10);
+        var cio = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (!en.isIntersecting) return;
+            cio.disconnect();
+            var t0 = null;
+            function tick(ts) {
+              if (!t0) t0 = ts;
+              var p = Math.min((ts - t0) / 900, 1);
+              counter.textContent = Math.round((1 - Math.pow(1 - p, 3)) * target);
+              if (p < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+          });
+        }, { threshold: 0.5 });
+        cio.observe(counter);
+      }
+
+      /* ===== 光标：渐变球跟随 + 磁性位移（无环吸附）+ 巨字视差 ===== */
+      if (reduced || !fine) return;
+      document.body.classList.add('cursor-on');
+
+      var dot = document.querySelector('.cur-dot');
+      var magEls = Array.prototype.slice.call(document.querySelectorAll('.magnetic'));
+      var seen = false, hideTimer = null;
+
+      document.addEventListener('pointermove', function (e) {
+        seen = true;
+        dot.classList.add('on');
+        dot.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px) translate(-50%,-50%)';
+        // 磁性位移（边缘算法：贴上元素即满格，大元素收敛）
+        magEls.forEach(function (el) {
+          var r = el.getBoundingClientRect();
+          var cx = r.left + r.width / 2;
+          var cy = r.top + r.height / 2;
+          var ex = Math.min(Math.max(e.clientX, r.left), r.right);
+          var ey = Math.min(Math.max(e.clientY, r.top), r.bottom);
+          var edge = Math.sqrt((e.clientX - ex) * (e.clientX - ex) + (e.clientY - ey) * (e.clientY - ey));
+          var pull = Math.max(0, 1 - edge / 130);
+          var k = Math.max(0.08, Math.min(0.22, 110 / Math.max(r.width, 1)));
+          el.style.transform = 'translate(' + ((e.clientX - cx) * pull * k).toFixed(1) + 'px,' + ((e.clientY - cy) * pull * k).toFixed(1) + 'px)';
+        });
+        // 静止 1.5s 自动隐藏（不死停在文字上，一动即现）
+        if (hideTimer) clearTimeout(hideTimer);
+        hideTimer = setTimeout(function () { dot.classList.remove('on'); }, 1500);
+      });
+
+      document.documentElement.addEventListener('mouseleave', function () {
+        dot.classList.remove('on');
+        magEls.forEach(function (el) { el.style.transform = ''; });
+        if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+      });
+      document.addEventListener('mouseenter', function () {
+        if (seen) dot.classList.add('on');
+      });
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) dot.classList.remove('on');
+      });
+
+      /* 巨字视差 */
+      var mast = document.querySelector('.masthead-inner');
+      document.addEventListener('mousemove', function (e) {
+        if (!mast) return;
+        var dx = e.clientX / window.innerWidth - 0.5;
+        var dy = e.clientY / window.innerHeight - 0.5;
+        mast.style.transform = 'translate(' + (dx * -12).toFixed(1) + 'px,' + (dy * -8).toFixed(1) + 'px)';
+      });
+    })();
+  </script>
+</body>
+</html>

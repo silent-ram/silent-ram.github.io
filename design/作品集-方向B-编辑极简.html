@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN" data-zcode-design>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SILENT-RAM · 作品集</title>
+  <style>
+    /* ============================================================
+       方向 B · 编辑极简
+       基底：暖白纸面 / off-black / 1px 发丝线 / 深松绿单强调
+       字体：衬线 display（Georgia+宋体）+ grotesque 正文，全系统栈零外链
+       可调 token 全部集中在 :root
+       ============================================================ */
+    :root {
+      --bg: #FBFBFA;
+      --fg: #111111;
+      --muted: #6E6E6A;         /* 辅文（≥4.5:1 on bg） */
+      --faint: #9A9A94;         /* 极辅，仅用于装饰性 meta 大字 */
+      --border: #EAEAEA;
+      --accent: #14655A;        /* 深松绿：eyebrow / CTA，每屏 ≤2 处 */
+      --accent-wash: #E8F1EE;   /* 强调淡底：chips / 徽章 */
+      --wash-amber: #FBF3DB;    /* 在制状态 chip */
+      --wash-grey: #F0F0EE;     /* 归档状态 chip */
+      --radius: 10px;
+      --font-display: Georgia, "Times New Roman", SimSun, "宋体", serif;
+      --font-sans: "Segoe UI", "Microsoft YaHei", sans-serif;
+      --font-mono: Consolas, "Courier New", ui-monospace, monospace;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    ::selection { background: var(--accent-wash); }
+
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+
+    /* 入场动效：位移+透明度，stagger */
+    .reveal { opacity: 0; transform: translateY(12px); transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out); transition-delay: calc(var(--i, 0) * 80ms); }
+    .reveal.in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .card { transition: none !important; }
+      .card:hover { box-shadow: none !important; }
+    }
+
+    /* ===== 吸顶导航 ===== */
+    .nav {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(251, 251, 250, 0.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav .wrap { display: flex; align-items: center; gap: 26px; height: 58px; }
+    .brand { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.14em; font-weight: 700; }
+    .brand .dot { color: var(--accent); }
+    .nav-links { display: flex; gap: 4px; list-style: none; }
+    .nav-links a {
+      font-size: 13.5px; color: var(--muted);
+      padding: 6px 10px; border-radius: 8px;
+    }
+    .nav-links a:hover { color: var(--fg); background: #F2F2EF; }
+    .badge {
+      margin-left: auto;
+      font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em;
+      background: var(--accent-wash); color: var(--accent);
+      padding: 5px 11px; border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    /* ===== HERO ===== */
+    .hero { padding-top: 92px; padding-bottom: 72px; }
+    .eyebrow {
+      font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.14em;
+      color: var(--accent); margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(42px, 6.4vw, 76px);
+      font-weight: 700;
+      line-height: 1.08; letter-spacing: -0.02em;
+      max-width: 12em;
+    }
+    .hero .lede { margin-top: 22px; max-width: 52ch; color: var(--muted); font-size: 16px; }
+    .hero-meta {
+      margin-top: 30px;
+      display: flex; flex-wrap: wrap; gap: 10px 28px;
+      font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .hero-meta b { color: var(--fg); font-weight: 700; }
+
+    /* ===== BENTO 作品网格 ===== */
+    .works { padding-top: 8px; padding-bottom: 72px; }
+    .section-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 20px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+    .section-head h2 {
+      font-family: var(--font-display);
+      font-size: clamp(26px, 3.2vw, 36px);
+      letter-spacing: -0.02em; line-height: 1.15;
+    }
+    .section-head .meta { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.1em; color: var(--muted); white-space: nowrap; }
+
+    .bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #FDFDFC;
+      padding: 24px;
+      display: flex; flex-direction: column;
+      transition: box-shadow 200ms var(--ease-out);
+    }
+    .card:hover { box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); }
+    .card .no {
+      font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.14em;
+      color: var(--muted);
+      margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: baseline;
+    }
+    .card .no .stars { color: var(--fg); letter-spacing: 0.04em; }
+    .card h3 { font-family: var(--font-display); font-size: 21px; letter-spacing: -0.01em; line-height: 1.3; }
+    .card h3 a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+    .card .ext { font-size: 13px; color: var(--muted); margin-left: 6px; }
+    .card p { margin-top: 8px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .card .foot { margin-top: auto; padding-top: 18px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .chip {
+      font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em;
+      padding: 3px 9px; border-radius: 6px;
+      background: #F2F2EF; color: #5F5F58;
+      white-space: nowrap;
+    }
+    .chip.feature { background: var(--accent-wash); color: var(--accent); }
+    .chip.dev { background: var(--wash-amber); color: #6B5410; }
+    .chip.archived { background: var(--wash-grey); color: #5F5F58; }
+
+    .c1 { grid-column: span 7; }
+    .c2 { grid-column: span 5; }
+    .c3 { grid-column: span 4; }
+    .c4 { grid-column: span 4; }
+    .c5 { grid-column: span 4; background: var(--fg); border-color: var(--fg); color: var(--bg); }
+    .c5 .no { color: rgba(251, 251, 250, 0.68); }
+    .c5 p { color: rgba(251, 251, 250, 0.78); }
+    .c5 .kv { font-family: var(--font-mono); font-size: 14px; letter-spacing: 0.06em; line-height: 2.1; color: rgba(251, 251, 250, 0.85); margin-top: 10px; }
+    .c5 .kv b { color: var(--bg); }
+
+    /* ===== 方法 ===== */
+    .method { padding-top: 8px; padding-bottom: 72px; }
+    .method-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 40px; }
+    .method-grid article { border-top: 1px solid var(--border); padding: 20px 0 0; }
+    .method-grid .no { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; color: var(--accent); }
+    .method-grid h3 { font-family: var(--font-display); font-size: 18.5px; letter-spacing: -0.01em; margin: 10px 0 8px; }
+    .method-grid p { color: var(--muted); font-size: 13.5px; line-height: 1.7; }
+
+    /* ===== 联系 ===== */
+    .contact { padding-top: 8px; padding-bottom: 84px; }
+    .contact-inner {
+      border-top: 1px solid var(--border);
+      padding-top: 56px;
+      display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center;
+    }
+    .contact h2 {
+      font-family: var(--font-display);
+      font-size: clamp(26px, 3.4vw, 40px);
+      letter-spacing: -0.02em; line-height: 1.2;
+      max-width: 14em;
+    }
+    .contact p { margin-top: 10px; color: var(--muted); font-size: 14.5px; }
+    .cta {
+      display: inline-block;
+      font-family: var(--font-sans); font-size: 14.5px; font-weight: 600; letter-spacing: 0.02em;
+      background: var(--accent); color: #FFFFFF;
+      padding: 13px 26px; border-radius: var(--radius);
+      white-space: nowrap;
+    }
+    .cta:hover { background: #0E5046; }
+
+    /* ===== 页脚 ===== */
+    footer { border-top: 1px solid var(--border); padding: 22px 0 34px; }
+    footer .wrap {
+      display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+    footer a:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+
+    /* ===== 响应式 ===== */
+    @media (max-width: 1024px) {
+      .c1 { grid-column: span 12; }
+      .c2 { grid-column: span 12; }
+      .c3, .c4, .c5 { grid-column: span 6; }
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .badge { margin-left: auto; }
+      .hero { padding-top: 64px; padding-bottom: 52px; }
+      .c3, .c4, .c5 { grid-column: span 12; }
+      .method-grid { grid-template-columns: 1fr; gap: 18px 0; }
+      .contact-inner { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 吸顶导航 -->
+  <nav class="nav" aria-label="主导航" data-od-id="nav">
+    <div class="wrap">
+      <span class="brand">SILENT<span class="dot">—</span>RAM</span>
+      <ul class="nav-links">
+        <li><a href="#works">作品</a></li>
+        <li><a href="#method">方法</a></li>
+        <li><a href="#contact">联系</a></li>
+      </ul>
+      <span class="badge">OPEN TO WORK</span>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero wrap" data-od-id="hero">
+    <div class="eyebrow reveal" style="--i:0">PERSONAL INDEX · EST. 2026 · 第四号作品索引</div>
+    <h1 class="reveal" style="--i:1">造出来，才算数。</h1>
+    <p class="lede reveal" style="--i:2">电子信息工程在读。给硬件和系统写工具——键盘灯控、安卓自动化、机器学习预警。这里的每一件都发布过、被用过：验收线是别人装得上、跑得动，不需要说明书。</p>
+    <div class="hero-meta reveal" style="--i:3">
+      <span><b>栈</b> C# / Kotlin / Java / Python</span>
+      <span><b>主机</b> CLEVO 准系统 · Win11 · WSL2</span>
+      <span><b>作品</b> 4 件已发布 · 1 件在制</span>
+    </div>
+  </header>
+
+  <!-- 作品 -->
+  <main>
+  <section class="works wrap" id="works" data-od-id="works">
+    <div class="section-head">
+      <h2>作品</h2>
+      <span class="meta">4 PUBLISHED · 1 WIP · 按发布序</span>
+    </div>
+    <div class="bento">
+      <article class="card c1 reveal" style="--i:0">
+        <div class="no"><span>№ 01</span><span class="stars">★ 14 · FORK 1</span></div>
+        <h3><a href="https://github.com/silent-ram/ClevoLEDKeyboardControl" target="_blank" rel="noopener">ClevoLEDKeyboardControl<span class="ext">↗</span></a></h3>
+        <p>Clevo / 蓝天笔记本的键盘灯控工具。Windows 桌面常驻，托盘直达。</p>
+        <div class="foot">
+          <span class="chip feature">多灯效</span>
+          <span class="chip feature">音乐律动</span>
+          <span class="chip feature">封面取色</span>
+          <span class="chip feature">场景自动化</span>
+          <span class="chip">C# · WPF</span>
+          <span class="chip">稳定版</span>
+        </div>
+      </article>
+      <article class="card c2 reveal" style="--i:1">
+        <div class="no"><span>№ 02</span><span class="stars">★ 1</span></div>
+        <h3><a href="https://github.com/silent-ram/equipment-fault-warning" target="_blank" rel="noopener">equipment-fault-warning<span class="ext">↗</span></a></h3>
+        <p>基于 Logistic 回归的工业设备故障预警：Spring Cloud 微服务 + WebSocket 实时推送，面向预测性维护。</p>
+        <div class="foot">
+          <span class="chip">Java · Vue3 · Python</span>
+          <span class="chip">InfluxDB</span>
+          <span class="chip archived">已归档</span>
+        </div>
+      </article>
+      <article class="card c3 reveal" style="--i:2">
+        <div class="no"><span>№ 03</span><span class="stars">在制</span></div>
+        <h3><a href="https://github.com/silent-ram/agent-keyboard" target="_blank" rel="noopener">agent-keyboard<span class="ext">↗</span></a></h3>
+        <p>带 BYOK AI 助手的安卓键盘：密钥自带，对话不经过第三方服务器。</p>
+        <div class="foot">
+          <span class="chip">Kotlin · Android</span>
+          <span class="chip dev">开发中</span>
+        </div>
+      </article>
+      <article class="card c4 reveal" style="--i:3">
+        <div class="no"><span>№ 04</span><span class="stars">★ 1</span></div>
+        <h3><a href="https://github.com/silent-ram/QQMusicSkip" target="_blank" rel="noopener">QQMusicSkip<span class="ext">↗</span></a></h3>
+        <p>识别 QQ 音乐播放状态，按可配置规则自动跳过不想要的歌。</p>
+        <div class="foot">
+          <span class="chip">Kotlin · Android</span>
+          <span class="chip dev">打磨中</span>
+        </div>
+      </article>
+      <article class="card c5 reveal" style="--i:4">
+        <div class="no"><span>关于这台机器</span></div>
+        <h3>SILENT-RAM</h3>
+        <p>这个站的名字、主机名、GitHub ID 是同一个词——所有东西都产自同一台机器。</p>
+        <div class="kv">
+          <b>HOST</b>&nbsp;&nbsp;CLEVO 准系统<br />
+          <b>ENV</b>&nbsp;&nbsp;Win11 + WSL2 + Docker<br />
+          <b>REPO</b>&nbsp;&nbsp;github.com/silent-ram
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 方法 -->
+  <section class="method wrap" id="method" data-od-id="method">
+    <div class="section-head">
+      <h2>我怎么判断「做完了」</h2>
+      <span class="meta">METHOD</span>
+    </div>
+    <div class="method-grid">
+      <article class="reveal" style="--i:0">
+        <span class="no">01</span>
+        <h3>装得上，跑得动。</h3>
+        <p>交付的验收线是别人用起来，不是编译通过。每个工具都带完整说明：装、配、跑，三步之内见结果。</p>
+      </article>
+      <article class="reveal" style="--i:1">
+        <span class="no">02</span>
+        <h3>先跑通，再完美。</h3>
+        <p>一条窄路径先端到端走完，比三个半成品有用。倒过来的顺序做出来的东西，全都停在自己硬盘上。</p>
+      </article>
+      <article class="reveal" style="--i:2">
+        <span class="no">03</span>
+        <h3>坑要留档。</h3>
+        <p>部署排查、恶意样本取证、格式逆向——踩过的每一步都写下来。下次直接绕开，别人直接抄走。</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 联系 -->
+  <section class="contact wrap" id="contact" data-od-id="contact">
+    <div class="contact-inner">
+      <div class="reveal" style="--i:0">
+        <h2>有需要造出来的东西？</h2>
+        <p>实习或初级岗位：桌面工具、安卓应用、数据系统。全部代码开源，可远程，随时到岗。</p>
+      </div>
+      <a class="cta reveal" style="--i:1" href="https://github.com/silent-ram" target="_blank" rel="noopener">GitHub @silent-ram</a>
+    </div>
+  </section>
+  </main>
+
+  <!-- 页脚 -->
+  <footer data-od-id="footer">
+    <div class="wrap">
+      <span>SILENT-RAM © 2026 · 个人作品集</span>
+      <span>SET IN GEORGIA / CONSOLAS / 微软雅黑 · 零依赖静态页</span>
+      <a href="https://github.com/silent-ram" target="_blank" rel="noopener">GITHUB.COM/SILENT-RAM</a>
+    </div>
+  </footer>
+
+  <script>
+    // 入场：位移+透明度，仅 transform/opacity
+    (function () {
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var els = document.querySelectorAll('.reveal');
+      if (reduced || !('IntersectionObserver' in window)) {
+        els.forEach(function (e) { e.classList.add('in'); });
+        return;
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+        });
+      }, { threshold: 0.12 });
+      els.forEach(function (e) { io.observe(e); });
+    })();
+  </script>
+</body>
+</html>

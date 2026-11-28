@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="zh-CN" data-zcode-design>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SILENT-RAM · 作品索引</title>
+  <style>
+    /* ============================================================
+       方向 A · 瑞士工业印刷
+       基底：未漂白新闻纸 / 碳黑油墨 / 单一危险红强调
+       字体：全系统栈（Arial Black / Consolas / 微软雅黑），零外链
+       可调 token 全部集中在 :root
+       ============================================================ */
+    :root {
+      --paper: #F4F4F0;        /* 新闻纸 */
+      --paper-2: #EAE8E3;      /* 次级纸面 */
+      --ink: #060606;          /* 碳黑 */
+      --ink-soft: #3A3936;     /* 弱墨正文 */
+      --hazard: #E61919;       /* 危险红：大字、粗规线 */
+      --hazard-ink: #C41414;   /* 深红：小号 mono 文字（对比度 ≥5.5:1） */
+      --display: "Arial Black", "Microsoft YaHei", sans-serif;
+      --sans: "Segoe UI", "Microsoft YaHei", sans-serif;
+      --mono: Consolas, "Courier New", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      font-feature-settings: "tnum";
+    }
+    a { color: inherit; text-decoration: none; }
+    a:hover { background: var(--ink); color: var(--paper); }
+    a:active { background: var(--hazard); color: var(--paper); }
+    :focus-visible { outline: 2px solid var(--hazard); outline-offset: 2px; }
+    ::selection { background: var(--hazard); color: var(--paper); }
+
+    .mono { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px; }
+    .red { color: var(--hazard-ink); }
+
+    hr.rule { border: 0; border-top: 1px solid var(--ink); margin: 0; }
+    hr.thick { border: 0; border-top: 4px solid var(--ink); margin: 0; }
+
+    /* 入场：只切透明度，机械感 */
+    .reveal { opacity: 0; }
+    .reveal.in { opacity: 1; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; }
+    }
+
+    /* ===== 顶部登记条 ===== */
+    .strip {
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      padding: 8px 24px;
+      display: grid;
+      grid-template-columns: 1.1fr 1.4fr 0.6fr 0.7fr 1fr;
+      gap: 24px;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-size: 11px;
+    }
+    .strip > div { display: flex; gap: 8px; align-items: baseline; white-space: nowrap; overflow: hidden; }
+    .strip b { color: var(--ink); font-weight: 700; }
+    .strip span { color: var(--ink-soft); }
+
+    /* ===== 导航 ===== */
+    .nav {
+      padding: 14px 24px;
+      display: flex; align-items: baseline; justify-content: space-between;
+      border-bottom: 4px solid var(--ink);
+    }
+    .brand {
+      font-family: var(--display);
+      font-size: 24px; letter-spacing: -0.04em; line-height: 1;
+      text-transform: uppercase;
+    }
+    .brand sup { font-family: var(--mono); font-size: 9px; letter-spacing: 0.18em; font-weight: 400; vertical-align: top; margin-left: 4px; color: var(--hazard-ink); }
+    .nav ul { list-style: none; display: flex; gap: 16px; }
+    .nav ul a {
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+      padding: 4px 8px; border: 1px solid var(--ink);
+      display: inline-block;
+    }
+    .nav .file-no { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; }
+
+    /* ===== HERO ===== */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      border-bottom: 1px solid var(--ink);
+    }
+    .hero .num {
+      font-family: var(--display);
+      font-size: clamp(200px, 34vw, 520px);
+      line-height: 0.82;
+      letter-spacing: -0.06em;
+      padding: 20px 0 0 24px;
+      overflow: visible;
+    }
+    .hero .num::after {
+      content: '®';
+      font-size: 0.16em; vertical-align: top;
+      color: var(--hazard); margin-left: 8px;
+      letter-spacing: 0;
+    }
+    .hero .meta-col {
+      border-left: 1px solid var(--ink);
+      padding: 24px;
+      display: flex; flex-direction: column; gap: 20px;
+    }
+    .hero .meta-col h2 {
+      font-family: var(--display);
+      font-size: clamp(34px, 4.2vw, 58px);
+      line-height: 1.02; letter-spacing: -0.03em;
+      margin: 0;
+    }
+    .hero .meta-col h2 .red { color: var(--hazard); }
+    .hero .meta-col .lede {
+      font-size: 14.5px; line-height: 1.6; max-width: 38em; color: var(--ink-soft);
+    }
+    .meta-row {
+      display: grid; grid-template-columns: 9ch 1fr; gap: 12px;
+      padding: 9px 0; border-top: 1px solid var(--ink);
+      font-family: var(--mono); font-size: 11.5px;
+      text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .meta-row b { color: var(--hazard-ink); font-weight: 700; }
+
+    .ascii-frame {
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+      display: flex; align-items: center; gap: 10px; padding: 4px 0;
+    }
+    .ascii-frame::before { content: '['; color: var(--hazard-ink); }
+    .ascii-frame::after { content: ']'; color: var(--hazard-ink); }
+
+    /* ===== 宣言（三条工作准则）===== */
+    .manifest { padding: 54px 24px; border-bottom: 4px solid var(--ink); }
+    .manifest h2 {
+      font-family: var(--display);
+      font-size: clamp(44px, 7vw, 100px);
+      line-height: 0.94; letter-spacing: -0.045em;
+      margin: 0 0 26px;
+      max-width: 15em;
+    }
+    .manifest h2 em { font-style: normal; color: var(--hazard); }
+    .thesis {
+      display: grid;
+      grid-template-columns: 6ch 1fr 12ch;
+      gap: 30px;
+      padding: 24px 0;
+      border-top: 1px solid var(--ink);
+      align-items: baseline;
+    }
+    .thesis:last-of-type { border-bottom: 1px solid var(--ink); }
+    .thesis .num { font-family: var(--display); font-size: 42px; line-height: 0.9; letter-spacing: -0.04em; }
+    .thesis .num small { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; vertical-align: top; }
+    .thesis h3 {
+      font-family: var(--display);
+      font-size: clamp(20px, 2.2vw, 30px);
+      line-height: 1.12; letter-spacing: -0.02em;
+      margin: 0 0 8px; max-width: 30em;
+    }
+    .thesis p { font-size: 14px; line-height: 1.6; max-width: 56em; color: var(--ink-soft); }
+    .thesis .tag {
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+      text-align: right; color: var(--hazard-ink);
+    }
+
+    /* ===== 作品索引（1px 墨线网格）===== */
+    .index-section { border-bottom: 1px solid var(--ink); }
+    .index-head {
+      padding: 20px 24px;
+      display: flex; justify-content: space-between; align-items: baseline; gap: 24px;
+      border-bottom: 1px solid var(--ink);
+    }
+    .index-head h2 {
+      font-family: var(--display);
+      font-size: clamp(26px, 3vw, 40px);
+      letter-spacing: -0.03em; line-height: 1; margin: 0;
+    }
+    .index-head .meta { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; }
+    .index-grid {
+      display: grid;
+      grid-template-columns: 4ch 1.5fr 1.6fr 0.9fr 0.9fr 0.6fr;
+      gap: 1px;
+      background: var(--ink);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .index-grid > div { background: var(--paper); padding: 13px 14px; min-height: 24px; }
+    .index-grid .header { background: var(--ink); color: var(--paper); font-weight: 700; }
+    .index-grid .right { text-align: right; }
+    .index-grid a.proj { display: inline-block; margin: -13px -14px; padding: 13px 14px; }
+    .index-grid .pname { font-weight: 700; }
+    .index-grid .st-open { color: var(--hazard-ink); }
+
+    /* ===== 字体样张 / 技术栈 ===== */
+    .specimen { border-bottom: 4px solid var(--ink); padding: 54px 24px; }
+    .specimen-head {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 24px;
+      margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--ink);
+    }
+    .specimen-head h2 { font-family: var(--display); font-size: 28px; letter-spacing: -0.03em; margin: 0; line-height: 1; }
+    .specimen-head .meta { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; }
+    .spec-row {
+      display: grid;
+      grid-template-columns: 11ch 1fr 13ch;
+      align-items: baseline; gap: 24px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--ink);
+    }
+    .spec-row .label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hazard-ink); }
+    .spec-row .glyph { font-family: var(--display); letter-spacing: -0.04em; line-height: 0.95; }
+    .spec-row .glyph.s1 { font-size: clamp(34px, 4.5vw, 60px); }
+    .spec-row .glyph.s2 { font-size: clamp(54px, 8vw, 110px); }
+    .spec-row .glyph.s3 { font-size: clamp(110px, 15vw, 210px); }
+    .spec-row .stats {
+      font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase;
+      text-align: right; line-height: 1.7; color: var(--ink-soft);
+    }
+
+    /* ===== 招领块 ===== */
+    .alert {
+      border-bottom: 1px solid var(--ink);
+      padding: 24px 24px;
+      display: grid;
+      grid-template-columns: 17ch 1fr;
+      gap: 28px;
+      background: repeating-linear-gradient(135deg, transparent 0 14px, rgba(230, 25, 25, 0.055) 14px 28px);
+    }
+    .alert .label {
+      font-family: var(--display);
+      font-size: 26px; letter-spacing: -0.02em; line-height: 1.1;
+      color: var(--hazard); border: 2px solid var(--hazard);
+      padding: 10px 12px; align-self: start;
+    }
+    .alert .body { font-size: 15px; line-height: 1.6; max-width: 62em; }
+    .alert .body strong { background: var(--ink); color: var(--paper); padding: 0 5px; font-weight: 500; }
+    .alert .body .red { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
+
+    /* ===== 版权栏 ===== */
+    .colophon {
+      padding: 30px 24px 36px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 32px;
+      font-family: var(--mono);
+      font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+      line-height: 1.85;
+    }
+    .colophon dl { display: grid; grid-template-columns: 12ch 1fr; gap: 6px 16px; }
+    .colophon dt { color: var(--hazard-ink); }
+    .colophon dd { margin: 0; }
+    .colophon .credit {
+      font-family: var(--display);
+      font-size: clamp(30px, 3.6vw, 44px);
+      letter-spacing: -0.03em; line-height: 1;
+    }
+    .colophon .credit small {
+      display: block; font-family: var(--mono);
+      font-size: 10.5px; letter-spacing: 0.18em;
+      margin-top: 8px; color: var(--ink-soft);
+    }
+
+    /* ===== 响应式 ===== */
+    @media (max-width: 1024px) {
+      .index-grid { grid-template-columns: 4ch 1.4fr 1.4fr 0.9fr 0.9fr; }
+      .index-grid > div:nth-child(6n) { display: none; }
+    }
+    @media (max-width: 880px) {
+      .strip { grid-template-columns: 1fr 1fr; gap: 8px 24px; }
+      .strip > div:nth-child(n+5) { display: none; }
+      .nav ul { display: none; }
+      .hero { grid-template-columns: 1fr; }
+      .hero .num { font-size: 40vw; }
+      .hero .meta-col { border-left: none; border-top: 1px solid var(--ink); }
+      .thesis { grid-template-columns: 6ch 1fr; }
+      .thesis .tag { display: none; }
+      .index-grid { grid-template-columns: 4ch 1fr 1fr; font-size: 12px; }
+      .index-grid > div:nth-child(6n+4),
+      .index-grid > div:nth-child(6n+5),
+      .index-grid > div:nth-child(6n) { display: none; }
+      .alert { grid-template-columns: 1fr; }
+      .colophon { grid-template-columns: 1fr; }
+      .spec-row { grid-template-columns: 8ch 1fr; }
+      .spec-row .stats { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部登记条 -->
+  <div class="strip" data-od-id="strip">
+    <div><b>HOST</b><span>SILENT-RAM / CLEVO</span></div>
+    <div><b>STACK</b><span>C# · KOTLIN · JAVA · PYTHON</span></div>
+    <div><b>EST.</b><span>2026</span></div>
+    <div><b>REPO</b><span>PUBLIC / 6</span></div>
+    <div><b>STATUS</b><span class="red">● OPEN TO WORK</span></div>
+  </div>
+
+  <!-- 导航 -->
+  <header class="nav" data-od-id="nav">
+    <span class="brand">SILENT/RAM<sup>INDEX</sup></span>
+    <ul>
+      <li><a href="#manifest">[ 方法 ]</a></li>
+      <li><a href="#index">[ 作品 ]</a></li>
+      <li><a href="#specimen">[ 技术栈 ]</a></li>
+      <li><a href="#hire">[ 联系 ]</a></li>
+    </ul>
+    <span class="file-no">FILE NO. <span class="red">SR / 001</span></span>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero" data-od-id="hero">
+    <div class="num reveal">造</div>
+    <div class="meta-col">
+      <span class="ascii-frame">个人作品索引 · 桌面工具 / 安卓 / 数据系统</span>
+      <h2>造出来，<br />才算数<span class="red">。</span></h2>
+      <p class="lede">电子信息工程在读。给硬件和系统写工具：键盘灯控、安卓自动化、机器学习预警。验收线只有一个——别人装得上、跑得动，不需要说明书。</p>
+      <div>
+        <div class="meta-row"><b>方向</b><span>桌面工具 · 安卓 · 全栈 · ML</span></div>
+        <div class="meta-row"><b>主机</b><span>CLEVO 准系统 / WIN11 / WSL2</span></div>
+        <div class="meta-row"><b>作品</b><span>4 件已发布 · 1 件在制</span></div>
+        <div class="meta-row"><b>状态</b><span class="red">OPEN TO WORK</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 方法 -->
+  <section class="manifest" id="manifest" data-od-id="manifest">
+    <h2 class="reveal">三条工作准则<em>。</em></h2>
+    <div class="thesis">
+      <div class="num">01<small>/03</small></div>
+      <div>
+        <h3>装得上，跑得动，才算完成。</h3>
+        <p>交付的验收线是别人用起来，不是编译通过。发出去的每个工具都带完整的说明：装、配、跑，三步之内见结果。</p>
+      </div>
+      <div class="tag">&gt;&gt;&gt; 交付</div>
+    </div>
+    <div class="thesis">
+      <div class="num">02<small>/03</small></div>
+      <div>
+        <h3>先跑通，再完美。</h3>
+        <p>一条窄路径先端到端走完，比三个半成品有用。倒过来的顺序做出来的东西，全都停在自己硬盘上。</p>
+      </div>
+      <div class="tag">&gt;&gt;&gt; 顺序</div>
+    </div>
+    <div class="thesis">
+      <div class="num">03<small>/03</small></div>
+      <div>
+        <h3>坑要留档。</h3>
+        <p>部署排查、恶意样本取证、格式逆向——踩过的每一步都写下来。下一次遇到，直接绕开；别人遇到，直接抄走。</p>
+      </div>
+      <div class="tag">&gt;&gt;&gt; 留档</div>
+    </div>
+  </section>
+
+  <!-- 作品索引 -->
+  <section class="index-section" id="index" data-od-id="index">
+    <div class="index-head">
+      <h2>作品索引 ///</h2>
+      <span class="meta">4 已发布 · 1 在制 · 按发布序</span>
+    </div>
+    <div class="index-grid">
+      <div class="header">№</div><div class="header">项目</div><div class="header">一句话</div><div class="header">语言</div><div class="header">状态</div><div class="header right">★</div>
+
+      <div>01</div>
+      <div class="pname"><a class="proj" href="https://github.com/silent-ram/ClevoLEDKeyboardControl" target="_blank" rel="noopener">ClevoLEDKeyboardControl ↗</a></div>
+      <div>Clevo/蓝天笔记本键盘灯控：灯效、音乐律动、封面取色、场景自动化</div>
+      <div>C#</div>
+      <div>稳定版</div>
+      <div class="right" style="color: var(--hazard-ink);">14</div>
+
+      <div>02</div>
+      <div class="pname"><a class="proj" href="https://github.com/silent-ram/equipment-fault-warning" target="_blank" rel="noopener">equipment-fault-warning ↗</a></div>
+      <div>Logistic 回归工业设备故障预警：微服务 + 实时推送 + 预测性维护</div>
+      <div>JAVA</div>
+      <div>已归档</div>
+      <div class="right">1</div>
+
+      <div>03</div>
+      <div class="pname"><a class="proj" href="https://github.com/silent-ram/agent-keyboard" target="_blank" rel="noopener">agent-keyboard ↗</a></div>
+      <div>带 BYOK AI 助手的安卓键盘：自带密钥，不经过第三方</div>
+      <div>KOTLIN</div>
+      <div class="st-open">在制</div>
+      <div class="right">—</div>
+
+      <div>04</div>
+      <div class="pname"><a class="proj" href="https://github.com/silent-ram/QQMusicSkip" target="_blank" rel="noopener">QQMusicSkip ↗</a></div>
+      <div>识别 QQ 音乐播放，按可配置规则自动切歌的安卓应用</div>
+      <div>KOTLIN</div>
+      <div>打磨中</div>
+      <div class="right">1</div>
+    </div>
+  </section>
+
+  <!-- 技术栈样张 -->
+  <section class="specimen" id="specimen" data-od-id="specimen">
+    <div class="specimen-head">
+      <h2>技术栈样张 ///</h2>
+      <span class="meta">按使用深度排序</span>
+    </div>
+    <div class="spec-row">
+      <span class="label">深度 01</span>
+      <div class="glyph s1">C# / WPF</div>
+      <div class="stats">桌面工具<br>键盘灯控 · 系统交互</div>
+    </div>
+    <div class="spec-row">
+      <span class="label">深度 02</span>
+      <div class="glyph s2">KOTLIN</div>
+      <div class="stats">安卓应用<br>自动化 · 输入法</div>
+    </div>
+    <div class="spec-row">
+      <span class="label">深度 03</span>
+      <div class="glyph s3">PY</div>
+      <div class="stats">机器学习<br>回归预警 · 数据管道</div>
+    </div>
+  </section>
+
+  <!-- 招领 -->
+  <section class="alert" id="hire" data-od-id="hire">
+    <div class="label">!! 在找<br />机会</div>
+    <div class="body">
+      实习或初级岗位，方向：桌面工具、安卓应用、数据系统。手里有需要造出来的东西，或者想看看上面任何一件的代码与文档——<strong>github.com/silent-ram</strong>，全部开源。<br />
+      <span class="red">&gt;&gt;&gt; 可远程 · 随时到岗 · 简历即本页</span>
+    </div>
+  </section>
+
+  <!-- 版权栏 -->
+  <footer class="colophon" data-od-id="colophon">
+    <dl>
+      <dt>SET IN</dt><dd>Arial Black · Consolas · 微软雅黑</dd>
+      <dt>HOST</dt><dd>SILENT-RAM · CLEVO 准系统 · WIN11</dd>
+      <dt>BUILD</dt><dd>2026.11 · 静态 HTML · 零依赖</dd>
+      <dt>REPO</dt><dd>GITHUB.COM/SILENT-RAM</dd>
+      <dt>©</dt><dd>SILENT-RAM · 内容署名-相同方式共享</dd>
+    </dl>
+    <div>
+      <div class="credit">SILENT&nbsp;RAM<small>® / 作品索引 · 第 001 号 · 2026</small></div>
+    </div>
+  </footer>
+
+  <script>
+    // 机械入场：只切透明度，无位移无模糊
+    (function () {
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var els = document.querySelectorAll('.reveal');
+      if (reduced || !('IntersectionObserver' in window)) {
+        els.forEach(function (e) { e.classList.add('in'); });
+        return;
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+        });
+      }, { threshold: 0.2 });
+      els.forEach(function (e) { io.observe(e); });
+    })();
+  </script>
+</body>
+</html>

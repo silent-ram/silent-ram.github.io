@@ -1,0 +1,158 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title = 'SILENT-RAM', description = 'SILENT-RAM 的个人作品集：键盘灯控、安卓自动化、机器学习预警。' } = Astro.props;
+
+const favicon =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%2309090B'/%3E%3Cpath d='M4 20h5v-8h5v12h5V9h5v11h4' stroke='%23EC4899' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href={favicon} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <!-- 环境光斑 + 网格 -->
+    <div class="ambient" aria-hidden="true">
+      <div class="blob a"></div>
+      <div class="blob b"></div>
+    </div>
+    <div class="gridlines" aria-hidden="true"></div>
+
+    <!-- 光标点（仅精确指针环境显示） -->
+    <div class="cur-dot" aria-hidden="true"></div>
+
+    <!-- 导航 -->
+    <nav class="nav-float" aria-label="主导航">
+      <span class="brand">SILENT-RAM</span>
+      <a class="nav-cta magnetic" href="https://github.com/silent-ram" target="_blank" rel="noopener">
+        GitHub
+        <span class="orb" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+        </span>
+      </a>
+    </nav>
+
+    <slot />
+
+    <footer>
+      <div class="wrap">
+        <span>SILENT-RAM © 2026</span>
+        <a href="https://github.com/silent-ram" target="_blank" rel="noopener">GITHUB.COM/SILENT-RAM</a>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var fine = window.matchMedia('(pointer: fine)').matches;
+
+        /* 滚动入场 */
+        var els = document.querySelectorAll('.reveal');
+        if (reduced || !('IntersectionObserver' in window)) {
+          els.forEach(function (e) { e.classList.add('in'); });
+        } else {
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+              if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+            });
+          }, { threshold: 0.12 });
+          els.forEach(function (e) { io.observe(e); });
+        }
+
+        /* 卡片聚光灯 */
+        if (fine) {
+          document.querySelectorAll('[data-spot]').forEach(function (core) {
+            core.addEventListener('pointermove', function (ev) {
+              var r = core.getBoundingClientRect();
+              core.style.setProperty('--sx', (ev.clientX - r.left) + 'px');
+              core.style.setProperty('--sy', (ev.clientY - r.top) + 'px');
+            });
+          });
+        }
+
+        /* ★ 14 count-up */
+        var counter = document.querySelector('[data-count]');
+        if (counter && !reduced && 'IntersectionObserver' in window) {
+          var target = parseInt(counter.getAttribute('data-count'), 10);
+          var cio = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+              if (!en.isIntersecting) return;
+              cio.disconnect();
+              var t0 = null;
+              function tick(ts) {
+                if (!t0) t0 = ts;
+                var p = Math.min((ts - t0) / 900, 1);
+                counter.textContent = Math.round((1 - Math.pow(1 - p, 3)) * target);
+                if (p < 1) requestAnimationFrame(tick);
+              }
+              requestAnimationFrame(tick);
+            });
+          }, { threshold: 0.5 });
+          cio.observe(counter);
+        }
+
+        /* ===== 光标：渐变球跟随 + 磁性位移（无环吸附）+ 巨字视差 ===== */
+        if (reduced || !fine) return;
+        document.body.classList.add('cursor-on');
+
+        var dot = document.querySelector('.cur-dot');
+        var magEls = Array.prototype.slice.call(document.querySelectorAll('.magnetic'));
+        var seen = false, hideTimer = null;
+
+        document.addEventListener('pointermove', function (e) {
+          seen = true;
+          dot.classList.add('on');
+          dot.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px) translate(-50%,-50%)';
+          /* 磁性位移（边缘算法：贴上元素即满格，大元素收敛） */
+          magEls.forEach(function (el) {
+            var r = el.getBoundingClientRect();
+            var cx = r.left + r.width / 2;
+            var cy = r.top + r.height / 2;
+            var ex = Math.min(Math.max(e.clientX, r.left), r.right);
+            var ey = Math.min(Math.max(e.clientY, r.top), r.bottom);
+            var edge = Math.sqrt((e.clientX - ex) * (e.clientX - ex) + (e.clientY - ey) * (e.clientY - ey));
+            var pull = Math.max(0, 1 - edge / 130);
+            var k = Math.max(0.08, Math.min(0.22, 110 / Math.max(r.width, 1)));
+            el.style.transform = 'translate(' + ((e.clientX - cx) * pull * k).toFixed(1) + 'px,' + ((e.clientY - cy) * pull * k).toFixed(1) + 'px)';
+          });
+          /* 静止 1.5s 自动隐藏 */
+          if (hideTimer) clearTimeout(hideTimer);
+          hideTimer = setTimeout(function () { dot.classList.remove('on'); }, 1500);
+        });
+
+        document.documentElement.addEventListener('mouseleave', function () {
+          dot.classList.remove('on');
+          magEls.forEach(function (el) { el.style.transform = ''; });
+          if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+        });
+        document.addEventListener('mouseenter', function () {
+          if (seen) dot.classList.add('on');
+        });
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden) dot.classList.remove('on');
+        });
+
+        /* 巨字视差 */
+        var mast = document.querySelector('.masthead-inner');
+        document.addEventListener('mousemove', function (e) {
+          if (!mast) return;
+          var dx = e.clientX / window.innerWidth - 0.5;
+          var dy = e.clientY / window.innerHeight - 0.5;
+          mast.style.transform = 'translate(' + (dx * -12).toFixed(1) + 'px,' + (dy * -8).toFixed(1) + 'px)';
+        });
+      })();
+    </script>
+  </body>
+</html>

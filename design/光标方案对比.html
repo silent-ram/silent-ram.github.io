@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="zh-CN" data-zcode-design>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>光标方案对比 · 4 选 1</title>
+  <style>
+    /* ============================================================
+       光标方案对比页 —— 深空底复用方向 C token
+       四个演示面板各自独立跑一种光标，鼠标进面板体验
+       选中后由主稿集成
+       ============================================================ */
+    :root {
+      --bg: #09090B;
+      --surface: rgba(255, 255, 255, 0.045);
+      --fg: #FAFAFA;
+      --muted: rgba(250, 250, 250, 0.64);
+      --faint: rgba(250, 250, 250, 0.55);
+      --ring: rgba(255, 255, 255, 0.09);
+      --ring-strong: rgba(255, 255, 255, 0.16);
+      --glow-a: #F59E0B;
+      --glow-b: #EC4899;
+      --glow-cool: #14B8A6;
+      --grad: linear-gradient(120deg, var(--glow-a) 10%, var(--glow-b) 85%);
+      --radius-lg: 20px;
+      --font-display: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei", sans-serif;
+      --font-sans: "Segoe UI", "Microsoft YaHei", sans-serif;
+      --font-mono: Consolas, "Courier New", ui-monospace, monospace;
+      --spring: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--fg);
+      font-family: var(--font-sans); font-size: 15.5px; line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    a:hover { color: #fff; }
+    :focus-visible { outline: 2px solid var(--glow-a); outline-offset: 3px; border-radius: 6px; }
+    .wrap { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+
+    header.page { padding-top: 72px; padding-bottom: 20px; }
+    header.page h1 {
+      font-family: var(--font-display);
+      font-size: clamp(30px, 4.6vw, 46px);
+      font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;
+    }
+    header.page h1 .grad {
+      background: var(--grad);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+    }
+    header.page p { color: var(--muted); margin-top: 12px; max-width: 60ch; }
+    header.page p a { color: var(--glow-a); }
+    header.page p a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+    /* ===== 方案区块 ===== */
+    .scheme { padding-top: 56px; padding-bottom: 8px; }
+    .scheme-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+    .scheme-head h2 {
+      font-family: var(--font-display);
+      font-size: 24px; font-weight: 800; letter-spacing: -0.02em;
+    }
+    .scheme-head .src {
+      font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em;
+      color: var(--faint);
+    }
+    .scheme-head .src a { color: var(--glow-cool); }
+    .scheme-head .src a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .scheme .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .chip {
+      font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--ring);
+      padding: 4px 11px; border-radius: 999px;
+    }
+    .chip.hot { color: #FFD08A; border-color: rgba(245, 158, 11, 0.4); }
+    .chip.pink { color: #F9A8D4; border-color: rgba(236, 72, 153, 0.4); }
+    .chip.cool { color: #7DE8DC; border-color: rgba(20, 184, 166, 0.4); }
+
+    /* ===== 演示面板 ===== */
+    .panel {
+      position: relative;
+      height: 300px;
+      border: 1px solid var(--ring);
+      border-radius: var(--radius-lg);
+      background:
+        radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.05) 0%, transparent 55%),
+        var(--surface);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .panel, .panel a, .panel button { cursor: none; }
+    .panel-hint {
+      font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em;
+      color: var(--faint);
+      margin-bottom: 26px;
+    }
+    .panel-inner {
+      position: relative; z-index: 1;
+      height: 100%;
+      display: flex; flex-direction: column; justify-content: center; gap: 16px;
+      padding: 28px 32px;
+      align-items: flex-start;
+    }
+    .panel-inner p.demo-text { color: var(--muted); font-size: 14px; max-width: 46ch; }
+    .panel-inner .row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    /* 演示用按钮/卡片（与主稿一致）*/
+    .cta-primary {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 7px 7px 7px 22px;
+      border-radius: 999px;
+      font-size: 14px; font-weight: 600; color: #1A1005;
+      background: var(--grad);
+      border: none;
+      transition: transform 400ms var(--spring), box-shadow 400ms var(--spring);
+    }
+    .cta-primary .orb { width: 28px; height: 28px; border-radius: 50%; background: rgba(26,16,5,0.16); }
+    .cta-ghost {
+      display: inline-flex; align-items: center;
+      padding: 12px 22px; border-radius: 999px;
+      font-size: 14px; color: var(--muted);
+      border: 1px solid var(--ring);
+      background: rgba(255, 255, 255, 0.04);
+      transition: border-color 200ms var(--spring), color 200ms var(--spring);
+    }
+    .cta-ghost:hover { color: var(--fg); border-color: var(--ring-strong); }
+    .mini-card {
+      align-self: stretch;
+      border: 1px solid var(--ring);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 16px 20px;
+    }
+    .mini-card b { font-family: var(--font-display); font-size: 15px; }
+    .mini-card span { color: var(--muted); font-size: 13px; }
+
+    /* ===== 光标元素（面板内 absolute 定位）===== */
+    .cur-dot, .cur-ring {
+      position: absolute; top: 0; left: 0;
+      z-index: 10; pointer-events: none;
+      border-radius: 50%;
+      opacity: 0;
+    }
+    .cur-dot.on { opacity: 1; }
+    .cur-ring.on { opacity: 1; }
+    .cur-dot { width: 6px; height: 6px; background: var(--glow-a); transition: opacity 200ms var(--spring); }
+    .cur-ring {
+      width: 36px; height: 36px;
+      border: 1.5px solid rgba(236, 72, 153, 0.55);
+      display: grid; place-items: center;
+      transition: border-color 260ms var(--spring), background 260ms var(--spring), opacity 200ms var(--spring);
+    }
+    .cur-label {
+      font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em;
+      color: #1A1005; font-weight: 700; opacity: 0;
+      transition: opacity 160ms var(--spring); white-space: nowrap;
+    }
+    .cur-ring.hover { border-color: rgba(245, 158, 11, 0.85); background: rgba(245, 158, 11, 0.08); }
+    .cur-ring.label {
+      width: auto; height: auto; padding: 11px 18px; border-radius: 999px;
+      background: var(--grad); border-color: transparent;
+      box-shadow: 0 6px 22px -6px rgba(236, 72, 153, 0.6);
+    }
+    .cur-ring.label .cur-label { opacity: 1; }
+    .cur-dot.ghost { opacity: 0; }
+
+    /* S3 反色圆盘 */
+    .cur-blend {
+      position: absolute; top: 0; left: 0;
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: #fff;
+      mix-blend-mode: difference;
+      z-index: 10; pointer-events: none;
+      opacity: 0;
+      transition: opacity 200ms var(--spring);
+    }
+    .cur-blend.on { opacity: 1; }
+
+    /* S4 拖尾画布 */
+    canvas.trail { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+    .cur-trail-dot {
+      position: absolute; top: 0; left: 0;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--grad);
+      z-index: 6; pointer-events: none;
+      opacity: 0;
+      transition: opacity 200ms var(--spring);
+    }
+
+    /* S2 磁性元素 */
+    .magnetic { will-change: transform; }
+
+    footer { padding: 40px 0 56px; }
+    footer .wrap {
+      font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em;
+      color: var(--faint);
+      border-top: 1px solid var(--ring);
+      padding-top: 22px;
+    }
+
+    @media (max-width: 768px) {
+      header.page { padding-top: 48px; }
+      .scheme { padding-top: 44px; }
+      .panel { height: 340px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cta-primary, .cta-ghost { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="page wrap" data-od-id="head">
+    <h1>光标方案 <span class="grad">4 选 1</span></h1>
+    <p>鼠标移进每个深色面板体验——四种主流开源实现，出处都标了。选好号告诉我就装进主稿；也可以混搭（比如 S4 拖尾 + S1 的胶囊标签）。</p>
+  </header>
+
+  <main class="wrap">
+    <!-- S1 -->
+    <section class="scheme" data-od-id="s1">
+      <div class="scheme-head">
+        <h2>S1 · 惯性环 Pro</h2>
+        <span class="src">参考：<a href="https://github.com/wearepixelflow/7-Best-Cursor-Effects" target="_blank" rel="noopener">wearepixelflow/7-Best-Cursor-Effects</a></span>
+      </div>
+      <div class="tags">
+        <span class="chip hot">速度拉伸</span>
+        <span class="chip pink">悬停胶囊标签</span>
+        <span class="chip">按压反馈</span>
+        <span class="chip cool">离窗淡出</span>
+      </div>
+      <div class="panel" data-scheme="s1">
+        <div class="panel-inner">
+          <div class="row">
+            <button class="cta-primary" type="button"><span>看作品</span><span class="orb"></span></button>
+            <button class="cta-ghost" type="button">GitHub @silent-ram</button>
+          </div>
+          <div class="mini-card"><b>项目卡</b> · <span>悬停这里，光标变成渐变胶囊</span></div>
+          <p class="demo-text">快速晃动鼠标感受圆环沿运动方向拉伸——停下回弹成圆。点即时、环惯性，两层速度差就是"活"感。</p>
+        </div>
+      </div>
+      <div class="panel-hint">卡片上胶囊"查看 ↗" · 按钮上环放大 · 按住鼠标看收缩</div>
+    </section>
+
+    <!-- S2 -->
+    <section class="scheme" data-od-id="s2">
+      <div class="scheme-head">
+        <h2>S2 · 磁性光标</h2>
+        <span class="src">参考：<a href="https://github.com/Cuberto/cursor-magnetic-demo" target="_blank" rel="noopener">Cuberto/cursor-magnetic-demo</a>（著名机构 Cuberto 开源）</span>
+      </div>
+      <div class="tags">
+        <span class="chip pink">环吸附按钮</span>
+        <span class="chip hot">按钮被吸引位移</span>
+        <span class="chip">实体感最强</span>
+      </div>
+      <div class="panel" data-scheme="s2">
+        <div class="panel-inner">
+          <div class="row">
+            <button class="cta-primary magnetic" type="button"><span>看作品</span><span class="orb"></span></button>
+            <button class="cta-ghost magnetic" type="button">GitHub @silent-ram</button>
+          </div>
+          <div class="mini-card magnetic"><b>项目卡也是磁性体</b> · <span>靠近时被拉过去</span></div>
+          <p class="demo-text">环靠近按钮时被吸到按钮中心；按钮本身也向光标偏移——像磁铁隔着纸互相拉扯。</p>
+        </div>
+      </div>
+      <div class="panel-hint">把鼠标慢慢靠近按钮，看环吸附 + 按钮跟移的双向磁力</div>
+    </section>
+
+    <!-- S3 -->
+    <section class="scheme" data-od-id="s3">
+      <div class="scheme-head">
+        <h2>S3 · 反色圆盘</h2>
+        <span class="src">参考：<a href="https://github.com/phucbm/cursor-effects" target="_blank" rel="noopener">phucbm/cursor-effects</a>（blend 系列合集）</span>
+      </div>
+      <div class="tags">
+        <span class="chip cool">mix-blend-mode 反色</span>
+        <span class="chip">最省性能</span>
+        <span class="chip pink">悬停文字自动反色</span>
+      </div>
+      <div class="panel" data-scheme="s3">
+        <div class="panel-inner">
+          <div class="row">
+            <button class="cta-primary" type="button"><span>看作品</span><span class="orb"></span></button>
+            <button class="cta-ghost" type="button">GitHub @silent-ram</button>
+          </div>
+          <div class="mini-card"><b>项目卡</b> · <span>圆盘扫过浅色字会翻转颜色</span></div>
+          <p class="demo-text">一个白色圆盘叠 mix-blend-mode: difference——在深底上是白圆，扫过渐变按钮和亮字时自动反色，无需任何状态判断。</p>
+        </div>
+      </div>
+      <div class="panel-hint">把圆盘慢慢压在"看作品"渐变按钮上，看颜色翻转</div>
+    </section>
+
+    <!-- S4 -->
+    <section class="scheme" data-od-id="s4">
+      <div class="scheme-head">
+        <h2>S4 · RGB 拖尾 + 磁性位移（混搭）</h2>
+        <span class="src">参考：<a href="https://github.com/phucbm/cursor-effects" target="_blank" rel="noopener">phucbm/cursor-effects</a>（trail）+ <a href="https://github.com/Cuberto/cursor-magnetic-demo" target="_blank" rel="noopener">Cuberto/cursor-magnetic-demo</a>（磁性位移，已去掉环吸附）</span>
+      </div>
+      <div class="tags">
+        <span class="chip hot">琥珀</span>
+        <span class="chip pink">品红</span>
+        <span class="chip cool">青 · 三色循环渐隐</span>
+        <span class="chip">磁性位移（按钮跟光标走）</span>
+        <span class="chip">灯效血统</span>
+      </div>
+      <div class="panel" data-scheme="s4">
+        <div class="panel-inner">
+          <div class="row">
+            <button class="cta-primary magnetic" type="button"><span>看作品</span><span class="orb"></span></button>
+            <button class="cta-ghost magnetic" type="button">GitHub @silent-ram</button>
+          </div>
+          <div class="mini-card magnetic"><b>项目卡也是磁性体</b> · <span>拖过时留下一串灯带，同时被拉向光标</span></div>
+          <p class="demo-text">Canvas 渐隐粒子：琥珀→品红→青三色轮转（ClevoLEDKeyboardControl 灯效三通道）。按钮/卡片像被磁铁拉向光标——但光标本体自由，不被吸住。</p>
+        </div>
+      </div>
+      <div class="panel-hint">快速画圈看三色灯带甩尾 + 把鼠标慢慢靠近按钮看它被拉过来；停住让灯带熄灭</div>
+    </section>
+  </main>
+
+  <footer data-od-id="footer">
+    <div class="wrap">选中就集成进主稿 · 可混搭 · S1 已在主稿内置</div>
+  </footer>
+
+  <script>
+    (function () {
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var fine = window.matchMedia('(pointer: fine)').matches;
+      if (reduced || !fine) return; // 触屏/减动效：保留原生光标，面板只是普通卡片
+
+      var TAU = Math.PI * 2;
+      var COLORS = ['#F59E0B', '#EC4899', '#14B8A6'];
+
+      function localXY(e, rect) { return { x: e.clientX - rect.left, y: e.clientY - rect.top }; }
+
+      /* ---------- S1 惯性环 Pro ---------- */
+      function initS1(panel) {
+        var dot = document.createElement('div'); dot.className = 'cur-dot';
+        var ring = document.createElement('div'); ring.className = 'cur-ring';
+        var lb = document.createElement('span'); lb.className = 'cur-label';
+        ring.appendChild(lb);
+        panel.appendChild(dot); panel.appendChild(ring);
+        var mx = 0, my = 0, rx = 0, ry = 0, seen = false;
+        var pmx = 0, pmy = 0, stretch = 1, ang = 0;
+        panel.addEventListener('mouseenter', function () { dot.classList.add('on'); ring.classList.add('on'); });
+        panel.addEventListener('mouseleave', function () { dot.classList.remove('on'); ring.classList.remove('on'); });
+        panel.addEventListener('mousemove', function (e) {
+          var p = localXY(e, panel.getBoundingClientRect());
+          mx = p.x; my = p.y;
+          if (!seen) { rx = mx; ry = my; pmx = mx; pmy = my; seen = true; }
+          dot.style.transform = 'translate(' + mx + 'px,' + my + 'px) translate(-50%,-50%)';
+        });
+        panel.addEventListener('mouseover', function (e) {
+          var t = e.target.closest('a, button, .mini-card');
+          if (!t) { ring.classList.remove('hover', 'label'); dot.classList.remove('ghost'); return; }
+          if (t.classList.contains('mini-card')) {
+            lb.textContent = '查看 ↗';
+            ring.classList.add('label'); ring.classList.remove('hover');
+            dot.classList.add('ghost');
+          } else {
+            ring.classList.add('hover'); ring.classList.remove('label');
+            dot.classList.remove('ghost');
+          }
+        });
+        panel.addEventListener('mousedown', function () { ring.classList.add('press'); ring.style.borderColor = 'rgba(245,158,11,.9)'; });
+        document.addEventListener('mouseup', function () { ring.classList.remove('press'); ring.style.borderColor = ''; });
+        (function loop() {
+          rx += (mx - rx) * 0.16; ry += (my - ry) * 0.16;
+          var vx = rx - pmx, vy = ry - pmy; pmx = rx; pmy = ry;
+          var sp = Math.sqrt(vx * vx + vy * vy);
+          var isLabel = ring.classList.contains('label');
+          var target = isLabel ? 1 : 1 + Math.min(sp / 26, 1) * 0.4;
+          stretch += (target - stretch) * 0.18;
+          if (!isLabel && sp > 0.5) {
+            var ta = Math.atan2(vy, vx) * 180 / Math.PI;
+            ang += (((ta - ang + 540) % 360) - 180) * 0.25;
+          }
+          var sy = 1 / Math.max(stretch, 1);
+          var extra = (!isLabel && ring.classList.contains('hover')) ? ' scale(1.5)' : '';
+          ring.style.transform = 'translate(' + rx + 'px,' + ry + 'px) translate(-50%,-50%) rotate(' + ang.toFixed(1) + 'deg) scale(' + stretch.toFixed(3) + ',' + sy.toFixed(3) + ')' + extra;
+          requestAnimationFrame(loop);
+        })();
+      }
+
+      /* ---------- S2 磁性光标（Cuberto 式） ---------- */
+      function initS2(panel) {
+        var ring = document.createElement('div'); ring.className = 'cur-ring';
+        panel.appendChild(ring);
+        var magEls = panel.querySelectorAll('.magnetic');
+        var mx = 0, my = 0, rx = 0, ry = 0, seen = false;
+        panel.addEventListener('mouseenter', function () { ring.classList.add('on'); });
+        panel.addEventListener('mouseleave', function () {
+          ring.classList.remove('on'); seen = false;
+          magEls.forEach(function (el) { el.style.transform = ''; });
+        });
+        panel.addEventListener('mousemove', function (e) {
+          var p = localXY(e, panel.getBoundingClientRect());
+          mx = p.x; my = p.y;
+          if (!seen) { rx = mx; ry = my; seen = true; }
+          magEls.forEach(function (el) {
+            var r = el.getBoundingClientRect();
+            var pr = panel.getBoundingClientRect();
+            var cx = r.left - pr.left + r.width / 2;
+            var cy = r.top - pr.top + r.height / 2;
+            // 拉力按"到元素边缘"的距离算：鼠标贴上卡面即满格
+            var ex = Math.min(Math.max(mx, r.left - pr.left), r.right - pr.left);
+            var ey = Math.min(Math.max(my, r.top - pr.top), r.bottom - pr.top);
+            var edge = Math.sqrt((mx - ex) * (mx - ex) + (my - ey) * (my - ey));
+            var pull = Math.max(0, 1 - edge / 130);
+            // 大元素位移更克制（按宽度收敛系数）
+            var k = Math.max(0.08, Math.min(0.22, 110 / Math.max(r.width, 1)));
+            el.style.transform = 'translate(' + ((mx - cx) * pull * k).toFixed(1) + 'px,' + ((my - cy) * pull * k).toFixed(1) + 'px)';
+          });
+        });
+        (function loop() {
+          // 吸附：靠近磁性体中心 <70px 时环贴上去
+          var tx = mx, ty = my, snap = false;
+          magEls.forEach(function (el) {
+            var r = el.getBoundingClientRect();
+            var pr = panel.getBoundingClientRect();
+            var cx = r.left - pr.left + r.width / 2;
+            var cy = r.top - pr.top + r.height / 2;
+            var d = Math.sqrt((mx - cx) * (mx - cx) + (my - cy) * (my - cy));
+            if (d < 70) { tx = cx; ty = cy; snap = true; }
+          });
+          var k = snap ? 0.3 : 0.16;
+          rx += (tx - rx) * k; ry += (ty - ry) * k;
+          ring.style.transform = 'translate(' + rx + 'px,' + ry + 'px) translate(-50%,-50%)' + (snap ? ' scale(1.35)' : '');
+          requestAnimationFrame(loop);
+        })();
+      }
+
+      /* ---------- S3 反色圆盘 ---------- */
+      function initS3(panel) {
+        var disk = document.createElement('div'); disk.className = 'cur-blend';
+        panel.appendChild(disk);
+        var mx = 0, my = 0, rx = 0, ry = 0, seen = false;
+        panel.addEventListener('mouseenter', function () { disk.classList.add('on'); });
+        panel.addEventListener('mouseleave', function () { disk.classList.remove('on'); seen = false; });
+        panel.addEventListener('mousemove', function (e) {
+          var p = localXY(e, panel.getBoundingClientRect());
+          mx = p.x; my = p.y;
+          if (!seen) { rx = mx; ry = my; seen = true; }
+        });
+        var hoverScale = 1;
+        panel.addEventListener('mouseover', function (e) {
+          hoverScale = e.target.closest('a, button') ? 1.9 : 1;
+        });
+        (function loop() {
+          rx += (mx - rx) * 0.28; ry += (my - ry) * 0.28;
+          disk.style.transform = 'translate(' + rx + 'px,' + ry + 'px) translate(-50%,-50%) scale(' + hoverScale + ')';
+          requestAnimationFrame(loop);
+        })();
+      }
+
+      /* ---------- S4 RGB 拖尾 + 磁性位移 ---------- */
+      function initS4(panel) {
+        var magEls = panel.querySelectorAll('.magnetic');
+        var canvas = document.createElement('canvas');
+        canvas.className = 'trail';
+        panel.appendChild(canvas);
+        var dot = document.createElement('div'); dot.className = 'cur-trail-dot';
+        panel.appendChild(dot);
+        var ctx = canvas.getContext('2d');
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        function size() {
+          canvas.width = panel.clientWidth * dpr;
+          canvas.height = panel.clientHeight * dpr;
+          ctx.scale(dpr, dpr);
+        }
+        size();
+        window.addEventListener('resize', size);
+        var pts = [];
+        var ci = 0, last = 0;
+        panel.addEventListener('mouseenter', function () { dot.classList.add('on'); });
+        panel.addEventListener('mouseleave', function () {
+          dot.classList.remove('on');
+          magEls.forEach(function (el) { el.style.transform = ''; });
+          setTimeout(function () { pts.length = 0; ctx.clearRect(0, 0, canvas.width, canvas.height); }, 600);
+        });
+        panel.addEventListener('mousemove', function (e) {
+          var p = localXY(e, panel.getBoundingClientRect());
+          var now = performance.now();
+          if (now - last > 16) { // ~60fps 采样
+            pts.push({ x: p.x, y: p.y, life: 1, c: COLORS[ci++ % 3] });
+            last = now;
+          }
+          dot.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px) translate(-50%,-50%)';
+          // 磁性位移（移植自 S2，无环吸附）：磁性体向光标偏移
+          magEls.forEach(function (el) {
+            var r = el.getBoundingClientRect();
+            var pr = panel.getBoundingClientRect();
+            var cx = r.left - pr.left + r.width / 2;
+            var cy = r.top - pr.top + r.height / 2;
+            // 拉力按"到元素边缘"的距离算：鼠标贴上卡面即满格
+            var ex = Math.min(Math.max(p.x, r.left - pr.left), r.right - pr.left);
+            var ey = Math.min(Math.max(p.y, r.top - pr.top), r.bottom - pr.top);
+            var edge = Math.sqrt((p.x - ex) * (p.x - ex) + (p.y - ey) * (p.y - ey));
+            var pull = Math.max(0, 1 - edge / 130);
+            var k = Math.max(0.08, Math.min(0.22, 110 / Math.max(r.width, 1)));
+            el.style.transform = 'translate(' + ((p.x - cx) * pull * k).toFixed(1) + 'px,' + ((p.y - cy) * pull * k).toFixed(1) + 'px)';
+          });
+        });
+        (function loop() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (var i = pts.length - 1; i >= 0; i--) {
+            var t = pts[i];
+            t.life -= 0.028;
+            if (t.life <= 0) { pts.splice(i, 1); continue; }
+            ctx.globalAlpha = t.life * 0.8;
+            ctx.fillStyle = t.c;
+            ctx.shadowColor = t.c;
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.arc(t.x, t.y, 4.5 * t.life + 1.5, 0, TAU);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          ctx.shadowBlur = 0;
+          requestAnimationFrame(loop);
+        })();
+      }
+
+      document.querySelectorAll('.panel').forEach(function (panel) {
+        var s = panel.getAttribute('data-scheme');
+        if (s === 's1') initS1(panel);
+        if (s === 's2') initS2(panel);
+        if (s === 's3') initS3(panel);
+        if (s === 's4') initS4(panel);
+      });
+    })();
+  </script>
+</body>
+</html>

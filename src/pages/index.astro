@@ -1,0 +1,90 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const works = [
+  {
+    no: '№ 01',
+    name: 'ClevoLEDKeyboardControl',
+    url: 'https://github.com/silent-ram/ClevoLEDKeyboardControl',
+    desc: 'Clevo / 蓝天笔记本的键盘灯控工具：多灯效、音乐律动、封面取色、场景自动化，托盘常驻直达。',
+    stars: '★ <span class="up" data-count="14">14</span> · FORK 1',
+    chips: [
+      { label: '音乐律动', cls: 'hot' },
+      { label: '封面取色', cls: 'pink' },
+      { label: '场景自动化', cls: 'cool' },
+      { label: 'C# · WPF', cls: '' },
+      { label: '稳定版', cls: '' },
+    ],
+    cls: 'c-wide',
+  },
+  {
+    no: '№ 02',
+    name: 'equipment-fault-warning',
+    url: 'https://github.com/silent-ram/equipment-fault-warning',
+    desc: 'Logistic 回归工业设备故障预警：Spring Cloud 微服务 + WebSocket 实时推送，预测性维护。',
+    stars: '★ 1',
+    chips: [
+      { label: 'Java · Vue3 · Python', cls: '' },
+      { label: 'InfluxDB', cls: 'cool' },
+      { label: '已归档', cls: '' },
+    ],
+    cls: 'c-mid',
+  },
+  {
+    no: '№ 03',
+    name: 'agent-keyboard',
+    url: 'https://github.com/silent-ram/agent-keyboard',
+    desc: '带 BYOK AI 助手的安卓键盘：密钥自带，对话不经过第三方。',
+    stars: '在制',
+    chips: [
+      { label: 'Kotlin · Android', cls: '' },
+      { label: '开发中', cls: 'hot' },
+    ],
+    cls: 'c-half',
+  },
+  {
+    no: '№ 04',
+    name: 'QQMusicSkip',
+    url: 'https://github.com/silent-ram/QQMusicSkip',
+    desc: '识别 QQ 音乐播放状态，按可配置规则自动跳过不想要的歌。',
+    stars: '★ 1',
+    chips: [
+      { label: 'Kotlin · Android', cls: '' },
+      { label: '打磨中', cls: 'cool' },
+    ],
+    cls: 'c-half',
+  },
+];
+---
+
+<Layout>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <h1 class="reveal" style="--i:0">SILENT<span class="grad">—</span>RAM</h1>
+      <div class="meta-line reveal" style="--i:1">
+        <span class="dotp" aria-hidden="true"></span>
+        <span>04 作品 · ★ 14 · EST. 2026</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="works wrap" id="works">
+    <div class="bento">
+      {works.map((w, i) => (
+        <article class="shell magnetic c-cls reveal" class:list={[w.cls]} style={`--i:${i}`}>
+          <div class="core" data-spot>
+            <div class="card-top">
+              <span>{w.no}</span>
+              <span class="stars" set:html={w.stars} />
+            </div>
+            <h2><a href={w.url} target="_blank" rel="noopener">{w.name}<span class="ext">↗</span></a></h2>
+            <p>{w.desc}</p>
+            <div class="card-foot">
+              {w.chips.map((c) => <span class:list={['chip', c.cls]}>{c.label}</span>)}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </main>
+</Layout>
